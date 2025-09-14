@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripBuddy - Jharkhand Travel Explorer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --primary: #1e6c45;
+            --secondary: #2c8c66;
+            --accent: #ffcc00;
+            --dark: #333;
+            --light: #f5f5f5;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links li {
+            margin-left: 25px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a:hover:after {
+            width: 100%;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .auth-btn {
+            padding: 8px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .login-btn {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+
+        .login-btn:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        .signup-btn {
+            background: var(--accent);
+            border: 2px solid var(--accent);
+            color: var(--dark);
+        }
+
+        .signup-btn:hover {
+            background: #e6b800;
+            border-color: #e6b800;
+        }
+
+        /* Mobile menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero Slider */
+        .hero-slider {
+            position: relative;
+            height: 500px;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .slide-content {
+            position: relative;
+            text-align: center;
+            color: white;
+            max-width: 800px;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        .slide-content h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .slide-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--dark);
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #e6b800;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 2;
+        }
+
+        .slider-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .slider-dot.active {
+            background: var(--accent);
+        }
+
+        /* Section Styles */
+        .section-title {
+            text-align: center;
+            margin: 40px 0 30px;
+            color: var(--primary);
+            font-size: 2.2rem;
+            position: relative;
+        }
+
+        .section-title:after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 3px;
+            background: var(--accent);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Places Grid */
+        .places {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .place-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .place-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .place-img {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .place-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .place-card:hover .place-img img {
+            transform: scale(1.1);
+        }
+
+        .place-content {
+            padding: 20px;
+        }
+
+        .place-content h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .place-content p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .facilities {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .facility-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .facility-item i {
+            color: var(--secondary);
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .price {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .read-more {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+            transition: color 0.3s;
+        }
+
+        .read-more:hover {
+            color: var(--primary);
+        }
+
+        /* Additional destinations - initially hidden */
+        .additional-destinations {
+            display: none;
+        }
+
+        .additional-destinations.show {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Map Section */
+        .map-section {
+            padding: 60px 0;
+            background: #f0f8f4;
+        }
+
+        #map {
+            height: 500px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Services Section */
+        .services {
+            background: #f0f8f4;
+            padding: 60px 0;
+        }
+
+        .services-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .service-box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .service-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .service-box i {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .service-box h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        /* Contact Form */
+        .contact-section {
+            padding: 60px 0;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+        }
+
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .contact-form {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        /* Footer */
+        footer {
+            background: #333;
+            color: white;
+            padding: 40px 0 20px;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+
+        .social-icons a {
+            color: white;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            transition: color 0.3s;
+        }
+
+        .social-icons a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #555;
+            padding-top: 20px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Backend Info Section */
+        .backend-info {
+            padding: 60px 0;
+            background: white;
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .info-card {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .info-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card h3 i {
+            color: var(--accent);
+        }
+
+        /* Map Modal */
+        .map-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .map-modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            height: 80vh;
+            position: relative;
+        }
+
+        #modal-map {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+
+        .map-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .map-modal-header h3 {
+            color: var(--primary);
+        }
+
+        .close-map-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        /* About Section from Second HTML */
+        .about-section {
+            padding: 80px 0;
+            background: white;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .about-text h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .about-text h2:after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 60px;
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .about-text p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .about-image {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .about-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.3s;
+        }
+
+        .about-image:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Slider from Second HTML */
+        .jh-slider {
+            position: relative;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 10px;
+            margin: 40px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .jh-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .jh-slide.active {
+            opacity: 1;
+        }
+
+        .jh-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .jh-slide-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+        }
+
+        .jh-slider-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        .jh-slider-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .jh-slider-dot.active {
+            background: white;
+            transform: scale(1.2);
+        }
+
+        .jh-slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .jh-slider-btn:hover {
+            background: rgba(0,0,0,0.8);
+        }
+
+        .jh-slider-btn.prev {
+            left: 20px;
+        }
+
+        .jh-slider-btn.next {
+            right: 20px;
+        }
+
+        /* Features Section from Second HTML */
+        .features {
+            background: #f0f8f4;
+            padding: 60px 0;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--primary);
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links li {
+                margin: 15px 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .slide-content h1 {
+                font-size: 2rem;
+            }
+
+            .slide-content p {
+                font-size: 1rem;
+            }
+
+            .places {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+
+            .logo-text {
+                font-size: 1.5rem;
+            }
+            
+            .auth-form {
+                padding: 30px 20px;
+            }
+
+            .hero-slider {
+                height: 400px;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-slider {
+                height: 350px;
+            }
+
+            .slide-content h1 {
+                font-size: 1.8rem;
+            }
+
+            .btn {
+                padding: 10px 20px;
+            }
+        }
+
+        /* Image optimization for mobile */
+        @media (max-width: 768px) {
+            .place-img {
+                height: 180px;
+            }
+            
+            /* Lazy loading for images */
+            img[data-src] {
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+            
+            img[data-src].loaded {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <div class="logo-icon">TB</div>
+                    <div class="logo-text">TripBuddy</div>
+                </div>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About Jharkhand</a></li>
+                    <li><a href="#destinations">Destinations</a></li>
+                    <li><a href="#map-section">Map</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                    <li class="auth-buttons">
+                        <a href="#" class="auth-btn login-btn" id="loginBtn">Login</a>
+                        <a href="#" class="auth-btn signup-btn" id="signupBtn">Sign Up</a>
+                    </li>
+                </ul>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Slider -->
+    <section class="hero-slider" id="home">
+        <div class="slide active" style="background-image: url('Betla-National-Park.jpg');">
+            <div class="slide-content">
+                <h1>Discover the Unexplored Beauty of Jharkhand</h1>
+                <p>Explore the land of forests, hills, and waterfalls with rich cultural heritage</p>
+                <a href="#destinations" class="btn">Explore Now</a>
+            </div>
+        </div>
+        <div class="slide" style="background-image: url('dassam-falls.jpg');">
+            <div class="slide-content">
+                <h1>Majestic Waterfalls</h1>
+                <p>Witness the breathtaking waterfalls that adorn the landscape of Jharkhand</p>
+                <a href="#destinations" class="btn">Explore Now</a>
+            </div>
+        </div>
+        <div class="slide" style="background-image: url('wildlife.jpg');">
+            <div class="slide-content">
+                <h1>Wildlife Adventures</h1>
+                <p>Experience the rich biodiversity of Jharkhand's national parks and sanctuaries</p>
+                <a href="#destinations" class="btn">Explore Now</a>
+            </div>
+        </div>
+        <div class="slider-nav">
+            <div class="slider-dot active"></div>
+            <div class="slider-dot"></div>
+            <div class="slider-dot"></div>
+        </div>
+    </section>
+
+    <!-- About Jharkhand Section from Second -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2 class="section-title">About Jharkhand</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>The Land of Forests</h2>
+                    <p>Jharkhand, located in eastern India, is known for its rich mineral resources, lush green forests, and vibrant tribal culture. The state was carved out of the southern part of Bihar on November 15, 2000, and has since developed its own unique identity.</p>
+                    <p>Jharkhand is home to numerous tribal communities who have preserved their ancient traditions, arts, and crafts. The state's landscape is dotted with hills, waterfalls, and wildlife sanctuaries, making it a perfect destination for nature lovers and adventure seekers.</p>
+                    <p>From the industrial city of Jamshedpur to the scenic capital Ranchi, from the holy place of Deoghar to the wildlife sanctuary of Betla National Park, Jharkhand offers a diverse range of experiences for travelers.</p>
+                </div>
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Jharkhand Landscape" loading="lazy">
+                </div>
+            </div>
+
+            <!-- Jharkhand Slider from Second -->
+            <div class="jh-slider">
+                <div class="jh-slide active">
+                    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Jharkhand Hills" loading="lazy">
+                    <div class="jh-slide-content">
+                        <h3>Scenic Hills</h3>
+                        <p>Jharkhand is known for its beautiful hill stations like Netarhat and Parasnath.</p>
+                    </div>
+                </div>
+                <div class="jh-slide">
+                    <img src="https://images.unsplash.com/photo-1580256085315-66db02146a98?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Jharkhand Waterfalls" loading="lazy">
+                    <div class="jh-slide-content">
+                        <h3>Magnificent Waterfalls</h3>
+                        <p>Dassam Falls, Hundru Falls, and Jonha Falls are some of the stunning waterfalls in Jharkhand.</p>
+                    </div>
+                </div>
+                <div class="jh-slide">
+                    <img src="https://images.unsplash.com/photo-1532664189809-02133fee698d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Jharkhand Culture" loading="lazy">
+                    <div class="jh-slide-content">
+                        <h3>Rich Tribal Culture</h3>
+                        <p>Jharkhand is home to numerous tribal communities with unique traditions and festivals.</p>
+                    </div>
+                </div>
+                <button class="jh-slider-btn prev"><i class="fas fa-chevron-left"></i></button>
+                <button class="jh-slider-btn next"><i class="fas fa-chevron-right"></i></button>
+                <div class="jh-slider-nav">
+                    <div class="jh-slider-dot active"></div>
+                    <div class="jh-slider-dot"></div>
+                    <div class="jh-slider-dot"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Destinations Section -->
+    <section class="container" id="destinations">
+        <h2 class="section-title">Famous Places in Jharkhand</h2>
+        <div class="places">
+            <!-- Place 1 from First -->
+            <div class="place-card">
+                <div class="place-img">
+                    <img src="https://placehold.co/600x400/1e6c45/white?text=Dassam+Falls" alt="Dassam Falls" data-src="dassam-falls.jpg" class="lazy-img">
+                </div>
+                <div class="place-content">
+                    <h3>Dassam Falls</h3>
+                    <p>Dassam Falls is a spectacular waterfall located near Ranchi. The falls plunge from a height of 144 feet, creating a mesmerizing view.</p>
+                    <div class="facilities">
+                        <div class="facility-item">
+                            <i class="fas fa-hotel"></i>
+                            <span>Nearby: Hotel Raj Darbar <span class="price">(₹1500-2500)</span>, Green Acres Resort <span class="price">(₹3000-5000)</span></span>
+                        </div>
+                        <div class="facility-item">
+                            <i class="fas fa-utensils"></i>
+                            <span>Food: Local Dhabas <span class="price">(₹200-500)</span>, Traditional Jharkhand Thali <span class="price">(₹250)</span></span>
+                        </div>
+                        <div class="facility-item">
+                            <i class="fas fa-ship"></i>
+                            <span>Activities: Swimming, Photography</span>
+                        </div>
+                        <div class="facility-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Distance from Ranchi: 40 km</span>
+                        </div>
+                    </div>
+                    <a href="#" class="read-more" data-destination="dassam">Read More</a>
+                </div>
+            </div>
+
+            <!-- Place 2 from First -->
+            <div class="place-card">
+                <div class="place-img">
+                    <img src="https://placehold.co/600x400/2c8c66/white?text=Jagannath+Temple" alt="Jagannath Temple" data-src="jagannath-temple.jpg" class="lazy-img">
+                </div>
+                <div class="place-content">
+                    <h3>Jagannath Temple, Ranchi</h3>
+                    <p>This ancient temple is a replica of the famous Jagannath Temple in Puri. It's a significant religious site with beautiful architecture.</p>
+                    <div class="facilities">
+                        <div class="facility-item">
+                            <i class="fas fa-hotel"></i>
+                            <span>Nearby: Capitol Hill <span class="price">(₹2000-3500)</span>, Yuvraj Palace <span class="price">(₹1800-3000)</span></span>
+                        </div>
+                        <div class="facility-item">
+                            <i class="fas fa-utensils"></i>
+                            <span>Food: Prasad, Street Food Stalls <span class="price">(₹50-200)</span></span>
+                        </div>
+                        <div class="facility-item">
+                            <i class="fas fa-ship"></i>
+                            <span>Activities: Prayer, Meditation</span>
+                        </div>
+                        <div class="facility-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Distance from Ranchi: 10 km</span>
+                        </div>
+                    </div>
+                    <a href="#" class="read-more" data-destination="jagannath">Read More</a>
+                </div>
+            </div>
+
+            <!-- Place 3 from First -->
+            <div class="place-card">
+                <div class="place-img">
+                    <img src="https://placehold.co/600x400/1e6c45/white?text=Betla+National+Park" alt="Betla National Park" data-src="Betla-National-Park.jpg" class="lazy-img">
+                </div>
+                <div class="place-content">
+                    <h3>Betla National Park</h3>
+                    <p>Spread over 1,000 square km, this national park is home to tigers, elephants, and various species of deer and birds.</p>
+                    <div class="facilities">
+                        <div class="facility-item">
+                            <i class="fas fa-hotel"></i>
+                            <span>Nearby: Forest Lodge <span class="price">(₹2500-4000)</span>, Wildlife Resort <span class="price">(₹3500-6000)</span></span>
+                        </div>
+                        <div class="facility-item">
+                            <i class="fas fa-utensils"></i>
+                            <span>Food: Jungle Cafe <span class="price">(₹300-600)</span>, Local Tribal Cuisine <span class="price">(₹200-400)</span></span>
+                        </div>
+                        <div class="facility-item">
+                            <i class="fas fa-ship"></i>
+                            <span>Activities: Safari <span class="price">(₹500)</span>, Bird Watching</span>
+                        </div>
+                        <div class="facility-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Distance from Ranchi: 140 km</span>
+                        </div>
+                    </div>
+                    <a href="#" class="read-more" data-destination="betla">Read More</a>
+                </div>
+            </div>
+
+            <!-- Additional Places from First and Second -->
+            <!-- Place 4 from First -->
+            <div class="place-card">
+                <div class="place-img">
+                    <img src="https://placehold.co/600x400/2c8c66/white?text=Hundru+Falls" alt="Hundru Falls" data-src="hundrawaterfall.jpg" class="lazy-img">
+                </div>
+                <div class="place-content">
+                    <h3>Hundru Falls</h3>
+                    <p>One of the highest waterfalls in Jharkhand, cascading from the Subarnarekha River and surrounded by lush greenery.</p>
+                    <div class="facilities">
+                        <div class="facility-item"><i class="fas fa-hotel"></i><span>Nearby: Ranchi Resort <span class="price">(₹2000-4000)</span></span></div>
+                        <div class="facility-item"><i class="fas fa-utensils"></i><span>Food: Local Snacks <span class="price">(₹100-300)</span></span></div>
+                        <div class="facility-item"><i class="fas fa-ship"></i><span>Activities: Photography, Trekking</span></div>
+                        <div class="facility-item"><i class="fas fa-map-marker-alt"></i><span>Distance from Ranchi: ~45 km</span></div>
+                    </div>
+                    <a href="#" class="read-more" data-destination="hundru">Read More</a>
+                </div>
+            </div>
+
+            <!-- Place 5 from First -->
+            <div class="place-card">
+                <div class="place-img">
+                    <img src="https://placehold.co/600x400/1e6c45/white?text=Jonha+Falls" alt="Jonha Falls" data-src="johna.jpg" class="lazy-img">
+                </div>
+                <div class="place-content">
+                    <h3>Jonha Falls (Gautamdhara)</h3>
+                    <p>Also called Gautamdhara, Jonha Falls is a hanging-valley waterfall popular for its scenic steps and views.</p>
+                    <div class="facilities">
+                        <div class="facility-item"><i class="fas fa-hotel"></i><span>Nearby: Budget Lodges <span class="price">(₹800-1500)</span></span></div>
+                        <div class="facility-item"><i class="fas fa-utensils"></i><span>Food: Street Food, Tribal Thali <span class="price">(₹200-400)</span></span></div>
+                        <div class="facility-item"><i class="fas fa-ship"></i><span>Activities: Bathing, Trekking</span></div>
+                        <div class="facility-item"><i class="fas fa-map-marker-alt"></i><span>Distance from Ranchi: ~40 km</span></div>
+                    </div>
+                    <a href="#" class="read-more" data-destination="jonha">Read More</a>
+                </div>
+            </div>
+
+            <!-- Place 6 from First -->
+            <div class="place-card">
+                <div class="place-img">
+                    <img src="https://placehold.co/600x400/2c8c66/white?text=Netarhat" alt="Netarhat" data-src="netrahat.png" class="lazy-img">
+                </div>
+                <div class="place-content">
+                    <h3>Netarhat</h3>
+                    <p>Known as the ‘Queen of Chotanagpur’, Netarhat is famous for spectacular sunrises, sunsets and pine-covered hills.</p>
+                    <div class="facilities">
+                        <div class="facility-item"><i class="fas fa-hotel"></i><span>Nearby: Netarhat Hotel <span class="price">(₹1500-2500)</span></span></div>
+                        <div class="facility-item"><i class="fas fa-utensils"></i><span>Food: Home-cooked Meals <span class="price">(₹200-500)</span></span></div>
+                        <div class="facility-item"><i class="fas fa-hiking"></i><span>Activities: Trekking, Sunrise Point</span></div>
+                        <div class="facility-item"><i class="fas fa-map-marker-alt"></i><span>Distance from Ranchi: ~156 km</span></div>
+                    </div>
+                    <a href="#" class="read-more" data-destination="netarhat">Read More</a>
+                </div>
+            </div>
+
+            <!-- Additional Destinations from First -->
+            <div class="additional-destinations" id="additionalDestinations">
+                <!-- Place 7 from First -->
+                <div class="place-card">
+                    <div class="place-img">
+                        <img src="https://placehold.co/600x400/1e6c45/white?text=Hirni+Falls" alt="Hirni Falls" data-src="hirni.jpg" class="lazy-img">
+                    </div>
+                    <div class="place-content">
+                        <h3>Hirni Falls</h3>
+                        <p>A scenic waterfall in West Singhbhum set within dense forest — perfect for nature walks and photography.</p>
+                        <div class="facilities">
+                            <div class="facility-item"><i class="fas fa-hotel"></i><span>Nearby: Guest Houses <span class="price">(₹1000-2000)</span></span></div>
+                            <div class="facility-item"><i class="fas fa-utensils"></i><span>Food: Local Dhabas <span class="price">(₹150-400)</span></span></div>
+                            <div class="facility-item"><i class="fas fa-camera"></i><span>Activities: Photography, Nature Walk</span></div>
+                            <div class="facility-item"><i class="fas fa-map-marker-alt"></i><span>Distance from Ranchi: ~70 km</span></div>
+                        </div>
+                        <a href="#" class="read-more" data-destination="hirni">Read More</a>
+                    </div>
+                </div>
+
+                <!-- Place 8 from First -->
+                <div class="place-card">
+                    <div class="place-img">
+                        <img src="https://placehold.co/600x400/2c8c66/white?text=Patratu+Valley" alt="Patratu Valley" data-src="patratu.jpg" class="lazy-img">
+                    </div>
+                    <div class="place-content">
+                        <h3>Patratu Valley</h3>
+                        <p>Winding roads, green hills and the Patratu Dam make this valley a favorite for scenic drives and picnics.</p>
+                        <div class="facilities">
+                            <div class="facility-item"><i class="fas fa-hotel"></i><span>Nearby: Patratu Lake Resort <span class="price">(₹2000-4000)</span></span></div>
+                            <div class="facility-item"><i class="fas fa-utensils"></i><span>Food: Cafes & Local Snacks <span class="price">(₹150-300)</span></span></div>
+                            <div class="facility-item"><i class="fas fa-hiking"></i><span>Activities: Boating, Trekking</span></div>
+                            <div class="facility-item"><i class="fas fa-map-marker-alt"></i><span>Distance from Ranchi: ~40 km</span></div>
+                        </div>
+                        <a href="#" class="read-more" data-destination="patratu">Read More</a>
+                    </div>
+                </div>
+
+                <!-- Place 9 from First -->
+                <div class="place-card">
+                    <div class="place-img">
+                        <img src="https://placehold.co/600x400/1e6c45/white?text=Maithon+Dam" alt="Maithon Dam" data-src="maithan.jpg" class="lazy-img">
+                    </div>
+                    <div class="place-content">
+                        <h3>Maithon Dam</h3>
+                        <p>A large dam on the Barakar River with boating and picnic spots — sometimes called the ‘Kashmir of Jharkhand’ by visitors.</p>
+                        <div class="facilities">
+                            <div class="facility-item"><i class="fas fa-hotel"></i><span>Nearby: Hotels in Dhanbad <span class="price">(₹2000-5000)</span></span></div>
+                            <div class="facility-item"><i class="fas fa-utensils"></i><span>Food: Local Eateries <span class="price">(₹150-400)</span></span></div>
+                            <div class="facility-item"><i class="fas fa-ship"></i><span>Activities: Boating, Fishing</span></div>
+                            <div class="facility-item"><i class="fas fa-map-marker-alt"></i><span>Distance from Dhanbad: ~48 km</span></div>
+                        </div>
+                        <a href="#" class="read-more" data-destination="maithon">Read More</a>
+                    </div>
+                </div>
+
+                <!-- Additional from Second: Ranchi Hills -->
+                <div class="place-card">
+                    <div class="place-img">
+                        <img src="ranchi hills.png" alt="Ranchi Hills" loading="lazy" class="lazy-img">
+                    </div>
+                    <div class="place-content">
+                        <h3>Ranchi Hills</h3>
+                        <p>Beautiful hill station with panoramic views of the city and surrounding landscapes.</p>
+                        <div class="facilities">
+                            <div class="facility-item"><i class="fas fa-hotel"></i><span>Nearby: Radisson Blu <span class="price">(₹5000+)</span></span></div>
+                            <div class="facility-item"><i class="fas fa-utensils"></i><span>Food: Multi-cuisine <span class="price">(₹500-1000)</span></span></div>
+                            <div class="facility-item"><i class="fas fa-ship"></i><span>Activities: Sightseeing, Hiking</span></div>
+                            <div class="facility-item"><i class="fas fa-map-marker-alt"></i><span>Distance from Ranchi: 0 km</span></div>
+                        </div>
+                        <a href="#" class="read-more" data-destination="ranchi">Read More</a>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="#" class="btn" id="viewMoreBtn">View more Destinations</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section class="map-section" id="map-section">
+        <div class="container">
+            <h2 class="section-title">Explore Jharkhand</h2>
+            <div id="map"></div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="container">
+            <h2 class="section-title">Our Services</h2>
+            <div class="services-container">
+                <div class="service-box">
+                    <i class="fas fa-hotel"></i>
+                    <h3>Hostel Stays</h3>
+                    <p>Find affordable and comfortable hostel accommodations near tourist spots. Prices start from ₹500 per night.</p>
+                </div>
+                <div class="service-box">
+                    <i class="fas fa-utensils"></i>
+                    <h3>Local Food</h3>
+                    <p>Experience authentic Jharkhand cuisine with our curated food guides. Budget meals from ₹150.</p>
+                </div>
+                <div class="service-box">
+                    <i class="fas fa-ship"></i>
+                    <h3>Boating Services</h3>
+                    <p>Enjoy boating in serene lakes and rivers with our guided tours. Starting at ₹200 per person.</p>
+                </div>
+                <div class="service-box">
+                    <i class="fas fa-hiking"></i>
+                    <h3>Adventure Tours</h3>
+                    <p>Explore the wild side of Jharkhand with our adventure packages. Trekking from ₹1000.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section from Second -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Why Choose TripBuddy?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>Easy Navigation</h3>
+                    <p>Find your way around Jharkhand with our interactive maps and guides.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-hotel"></i>
+                    </div>
+                    <h3>Best Hotels</h3>
+                    <p>Discover accommodations that suit your budget and preferences.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3>Local Cuisine</h3>
+                    <p>Experience the authentic taste of Jharkhand with our restaurant guides.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Mobile Friendly</h3>
+                    <p>Access all features seamlessly on your mobile device.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-section" id="contact">
+        <div class="container">
+            <h2 class="section-title" style="color: white;">Contact Us</h2>
+            <div class="contact-container">
+                <div class="contact-form">
+                    <h3>Send us a message</h3>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="name">Your Name</label>
+                            <input type="text" id="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Your Email</label>
+                            <input type="email" id="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Your Message</label>
+                            <textarea id="message" required></textarea>
+                        </div>
+                        <button type="submit" class="btn">Send Message</button>
+                    </form>
+                </div>
+                <div class="contact-info">
+                    <h3>Contact Information</h3>
+                    <p>Email: info@tripbuddy.com</p>
+                    <p>Phone: +91 9876543210</p>
+                    <p>Address: Main Road, Ranchi, Jharkhand</p>
+                    <div class="social-icons" style="margin-top: 20px;">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>About Us</h3>
+                    <p>TripBuddy is dedicated to promoting tourism in Jharkhand by showcasing its natural beauty, rich history, and cultural heritage.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <p><a href="#home" style="color: white;">Home</a></p>
+                    <p><a href="#about" style="color: white;">About Jharkhand</a></p>
+                    <p><a href="#destinations" style="color: white;">Destinations</a></p>
+                    <p><a href="#map-section" style="color: white;">Map</a></p>
+                    <p><a href="#services" style="color: white;">Services</a></p>
+                    <p><a href="#contact" style="color: white;">Contact</a></p>
+                </div>
+                <div class="footer-section">
+                    <h3>Follow Us</h3>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 TripBuddy. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3>Thank You!</h3>
+            <p>Your message has been sent successfully. We'll get back to you soon.</p>
+        </div>
+    </div>
+
+    <!-- Map Modal -->
+    <div class="map-modal" id="mapModal">
+        <div class="map-modal-content">
+            <div class="map-modal-header">
+                <h3 id="modalPlaceName">Location Details</h3>
+                <button class="close-map-modal" id="closeMapModal">&times;</button>
+            </div>
+            <div id="modal-map"></div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 id="authModalTitle">Login</h3>
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="authName">Your Name</label>
+                    <input type="text" id="authName" required>
+                </div>
+                <div class="form-group">
+                    <label for="authEmail">Your Email</label>
+                    <input type="email" id="authEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="authPassword">Password</label>
+                    <input type="password" id="authPassword" required>
+                </div>
+                <button type="submit" class="btn" id="authSubmitBtn">Login</button>
+            </form>
+            <p id="authSwitchText">Don't have an account? <a href="#" id="authSwitchLink">Sign up</a></p>
+        </div>
+    </div>
+
+    <!-- Destination Modals from Second (Example for Ranchi) -->
+    <div id="ranchi-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-header">
+                <img src="https://images.unsplash.com/photo-1580135390424-701bd6cce890?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Ranchi Hills">
+            </div>
+            <div class="modal-body">
+                <h2>Ranchi Hills</h2>
+                <p>Ranchi, the capital city of Jharkhand, is known as the "City of Waterfalls". The city is surrounded by hills, waterfalls, and lush green forests, making it a popular tourist destination. Ranchi has a pleasant climate throughout the year, which adds to its charm.</p>
+                
+                <div class="modal-tabs">
+                    <button class="tab-btn active" data-tab="history">History</button>
+                    <button class="tab-btn" data-tab="hotels">Hotels</button>
+                    <button class="tab-btn" data-tab="restaurants">Restaurants</button>
+                    <button class="tab-btn" data-tab="food">Local Food</button>
+                </div>
+                
+                <div id="ranchi-history" class="tab-content active">
+                    <p>Ranchi has a rich historical background. It was the center of the Jharkhand movement, which called for a separate state for the tribal regions of South Bihar. The city was the summer capital of Bihar until the creation of Jharkhand in 2000.</p>
+                    <p>The name "Ranchi" is derived from the previous name of the city, "Archi", which comes from the Oraon word for bamboo grove or stave. The British renamed it to Ranchi in 1839.</p>
+                </div>
+                
+                <div id="ranchi-hotels" class="tab-content">
+                    <div class="hotel-list">
+                        <div class="hotel-item">
+                            <h4>Radisson Blu Hotel</h4>
+                            <p>⭐️⭐️⭐️⭐️⭐️</p>
+                            <p>Main Road, Ranchi</p>
+                        </div>
+                        <div class="hotel-item">
+                            <h4>Hotel Capitol Hill</h4>
+                            <p>⭐️⭐️⭐️⭐️</p>
+                            <p>Kutchery Road, Ranchi</p>
+                        </div>
+                        <div class="hotel-item">
+                            <h4>Treebo Trend Magnolia</h4>
+                            <p>⭐️⭐️⭐️</p>
+                            <p>Lalpur, Ranchi</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="ranchi-restaurants" class="tab-content">
+                    <div class="restaurant-list">
+                        <div class="restaurant-item">
+                            <h4>Zara Restaurant</h4>
+                            <p>Multi-cuisine • ₹₹₹</p>
+                            <p>Harmu Road, Ranchi</p>
+                        </div>
+                        <div class="restaurant-item">
+                            <h4>Brewbakes</h4>
+                            <p>Continental • ₹₹</p>
+                            <p>Main Road, Ranchi</p>
+                        </div>
+                        <div class="restaurant-item">
+                            <h4>Zaika Restaurant</h4>
+                            <p>North Indian • ₹₹₹</p>
+                            <p>Kutchery Road, Ranchi</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="ranchi-food" class="tab-content">
+                    <h4>Local Cuisine of Ranchi</h4>
+                    <p>Ranchi offers a variety of traditional tribal cuisine along with popular North Indian dishes. Some local specialties include:</p>
+                    <ul>
+                        <li><strong>Dhuska:</strong> A deep-fried snack made from rice and lentil batter</li>
+                        <li><strong>Rugra:</strong> A type of mushroom that grows during the monsoon season</li>
+                        <li><strong>Bamboo Shoot Curry:</strong> A flavorful curry made with tender bamboo shoots</li>
+                        <li><strong>Thekua:</strong> A sweet snack made from wheat flour, jaggery, and coconut</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add similar modals for other destinations as needed -->
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Slider functionality for Hero
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.slider-dot');
+        
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+            
+            currentSlide = (n + slides.length) % slides.length;
+            
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+        }
+        
+        // Auto slide
+        setInterval(() => {
+            showSlide(currentSlide + 1);
+        }, 5000);
+        
+        // Dot click events
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                showSlide(index);
+            });
+        });
+
+        // Jharkhand Slider from Second
+        function initJhSlider() {
+            const jhSlides = document.querySelectorAll('.jh-slide');
+            const jhDots = document.querySelectorAll('.jh-slider-dot');
+            const prevBtn = document.querySelector('.jh-slider-btn.prev');
+            const nextBtn = document.querySelector('.jh-slider-btn.next');
+            let jhCurrent = 0;
+            
+            function showJhSlide(n) {
+                jhSlides.forEach(slide => slide.classList.remove('active'));
+                jhDots.forEach(dot => dot.classList.remove('active'));
+                
+                jhCurrent = (n + jhSlides.length) % jhSlides.length;
+                
+                jhSlides[jhCurrent].classList.add('active');
+                jhDots[jhCurrent].classList.add('active');
+            }
+            
+            function nextJhSlide() {
+                showJhSlide(jhCurrent + 1);
+            }
+            
+            function prevJhSlide() {
+                showJhSlide(jhCurrent - 1);
+            }
+            
+            // Auto advance
+            let jhInterval = setInterval(nextJhSlide, 5000);
+            
+            nextBtn.addEventListener('click', () => {
+                clearInterval(jhInterval);
+                nextJhSlide();
+                jhInterval = setInterval(nextJhSlide, 5000);
+            });
+            
+            prevBtn.addEventListener('click', () => {
+                clearInterval(jhInterval);
+                prevJhSlide();
+                jhInterval = setInterval(nextJhSlide, 5000);
+            });
+            
+            jhDots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    clearInterval(jhInterval);
+                    showJhSlide(index);
+                    jhInterval = setInterval(nextJhSlide, 5000);
+                });
+            });
+        }
+        
+        // Initialize map
+        function initMap() {
+            const map = L.map('map').setView([23.6345, 85.3803], 8);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Add markers for all destinations
+            const destinations = [
+                {name: "Dassam Falls", coords: [23.3667, 85.3333]},
+                {name: "Jagannath Temple", coords: [23.3441, 85.3096]},
+                {name: "Betla National Park", coords: [23.9167, 84.2000]},
+                {name: "Hundru Falls", coords: [23.4667, 85.6167]},
+                {name: "Jonha Falls", coords: [23.3833, 85.6167]},
+                {name: "Netarhat", coords: [23.4833, 84.2667]},
+                {name: "Hirni Falls", coords: [22.7167, 85.2833]},
+                {name: "Patratu Valley", coords: [23.6333, 85.2833]},
+                {name: "Maithon Dam", coords: [23.7833, 86.7833]},
+                {name: "Ranchi Hills", coords: [23.3441, 85.3096]}
+            ];
+            
+            // Custom icon
+            const customIcon = L.icon({
+                iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+                shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                iconSize: [25, 41],
+                iconAnchor: [12, 41],
+                popupAnchor: [1, -34],
+                shadowSize: [41, 41]
+            });
+            
+            destinations.forEach(dest => {
+                const marker = L.marker(dest.coords, {icon: customIcon}).addTo(map)
+                    .bindPopup(`<b>${dest.name}</b><br><a href="#" class="view-on-map" data-name="${dest.name}" data-lat="${dest.coords[0]}" data-lng="${dest.coords[1]}" data-destination="${dest.name.toLowerCase().replace(' ', '-')}">View on detailed map</a>`);
+            });
+            
+            // Add click event to map popup links
+            map.on('popupopen', function() {
+                document.querySelectorAll('.view-on-map').forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const name = this.getAttribute('data-name');
+                        const lat = parseFloat(this.getAttribute('data-lat'));
+                        const lng = parseFloat(this.getAttribute('data-lng'));
+                        const dest = this.getAttribute('data-destination');
+                        openMapModal(name, lat, lng);
+                        // Also open destination modal if exists
+                        const destModal = document.getElementById(`${dest}-modal`);
+                        if (destModal) {
+                            destModal.style.display = 'block';
+                            document.body.style.overflow = 'hidden';
+                        }
+                    });
+                });
+            });
+        }
+        
+        // Initialize modal map
+        function initModalMap(lat, lng, name) {
+            const modalMap = L.map('modal-map').setView([lat, lng], 13);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(modalMap);
+            
+            // Add marker for the selected place
+            L.marker([lat, lng]).addTo(modalMap)
+                .bindPopup(`<b>${name}</b>`)
+                .openPopup();
+                
+            // Add button to open in Google Maps
+            const googleMapsBtn = L.control({position: 'bottomright'});
+            googleMapsBtn.onAdd = function() {
+                const div = L.DomUtil.create('div', 'google-maps-btn');
+                div.innerHTML = `<a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" class="btn" style="background: var(--primary); color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px; font-size: 14px;">Open in Google Maps</a>`;
+                return div;
+            };
+            googleMapsBtn.addTo(modalMap);
+        }
+        
+        // Open map modal
+        function openMapModal(name, lat, lng) {
+            document.getElementById('modalPlaceName').textContent = name;
+            document.getElementById('mapModal').style.display = 'flex';
+            
+            // Initialize modal map if not already initialized
+            if (!document.getElementById('modal-map').hasChildNodes()) {
+                initModalMap(lat, lng, name);
+            } else {
+                // Otherwise, update the existing map
+                const modalMapElement = document.getElementById('modal-map');
+                modalMapElement.innerHTML = '';
+                initModalMap(lat, lng, name);
+            }
+        }
+        
+        // Mobile menu functionality
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+        
+        // Lazy loading images
+        function lazyLoadImages() {
+            const lazyImages = document.querySelectorAll('.lazy-img');
+            
+            if ('IntersectionObserver' in window) {
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            img.src = img.getAttribute('data-src');
+                            img.classList.add('loaded');
+                            imageObserver.unobserve(img);
+                        }
+                    });
+                });
+                
+                lazyImages.forEach(img => {
+                    imageObserver.observe(img);
+                });
+            } else {
+                // Fallback for browsers without IntersectionObserver
+                lazyImages.forEach(img => {
+                    img.src = img.getAttribute('data-src');
+                });
+            }
+        }
+
+        // Modal functionality from Second
+        function initModals() {
+            const modalTriggers = document.querySelectorAll('.read-more[data-destination]');
+            const modals = document.querySelectorAll('.modal');
+            const closeButtons = document.querySelectorAll('.close-modal');
+            
+            modalTriggers.forEach(trigger => {
+                trigger.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const destination = this.dataset.destination;
+                    const modal = document.getElementById(`${destination}-modal`);
+                    
+                    if (modal) {
+                        modal.style.display = 'block';
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            });
+            
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const modal = this.closest('.modal');
+                    if (modal.id !== 'mapModal') {
+                        modal.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            });
+            
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    if (e.target.id !== 'mapModal') {
+                        e.target.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }
+                }
+            });
+            
+            // Tab functionality
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tab = this.dataset.tab;
+                    const tabContainer = this.closest('.modal-body');
+                    const destination = tabContainer.parentElement.id.replace('-modal', '');
+                    
+                    // Update active tab button
+                    tabContainer.querySelectorAll('.tab-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Update active tab content
+                    tabContainer.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    const tabContent = document.getElementById(`${destination}-${tab}`);
+                    if (tabContent) tabContent.classList.add('active');
+                });
+            });
+        }
+        
+        // Auth modal functionality
+        let isLoginMode = true;
+        
+        document.getElementById('loginBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            isLoginMode = true;
+            openAuthModal();
+        });
+        
+        document.getElementById('signupBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            isLoginMode = false;
+            openAuthModal();
+        });
+        
+        document.getElementById('authSwitchLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            isLoginMode = !isLoginMode;
+            updateAuthModal();
+        });
+        
+        function openAuthModal() {
+            updateAuthModal();
+            document.getElementById('authModal').style.display = 'flex';
+        }
+        
+        function updateAuthModal() {
+            const title = document.getElementById('authModalTitle');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const switchText = document.getElementById('authSwitchText');
+            const switchLink = document.getElementById('authSwitchLink');
+            const nameField = document.getElementById('authName').parentElement;
+            
+            if (isLoginMode) {
+                title.textContent = 'Login';
+                submitBtn.textContent = 'Login';
+                switchText.innerHTML = 'Don\'t have an account? <a href="#" id="authSwitchLink">Sign up</a>';
+                nameField.style.display = 'none';
+            } else {
+                title.textContent = 'Sign Up';
+                submitBtn.textContent = 'Sign Up';
+                switchText.innerHTML = 'Already have an account? <a href="#" id="authSwitchLink">Login</a>';
+                nameField.style.display = 'block';
+            }
+            
+            // Reattach event listener to the new link
+            setTimeout(() => {
+                document.getElementById('authSwitchLink').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    isLoginMode = !isLoginMode;
+                    updateAuthModal();
+                });
+            }, 0);
+        }
+        
+        // Auth form submission
+        document.getElementById('authForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('authName').value;
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+            
+            // Simulate API call to backend
+            simulateAuthAPI(isLoginMode, { name, email, password })
+                .then(response => {
+                    alert(isLoginMode ? 'Login successful!' : 'Registration successful!');
+                    document.getElementById('authModal').style.display = 'none';
+                    document.getElementById('authForm').reset();
+                })
+                .catch(error => {
+                    alert('Authentication failed. Please try again.');
+                });
+        });
+        
+        // Simulate Auth API call
+        function simulateAuthAPI(isLogin, data) {
+            return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    resolve({ status: 'success' });
+                }, 1000);
+            });
+        }
+        
+        // View More functionality
+        document.getElementById('viewMoreBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            const additionalDestinations = document.getElementById('additionalDestinations');
+            additionalDestinations.classList.add('show');
+            this.style.display = 'none';
+        });
+        
+        // Initialize when page loads
+        window.onload = function() {
+            initMap();
+            lazyLoadImages();
+            initJhSlider();
+            initModals();
+            
+            // Form submission
+            document.getElementById('contactForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Simulate API call to Node.js backend
+                simulateBackendAPI()
+                    .then(response => {
+                        document.getElementById('successModal').style.display = 'flex';
+                        document.getElementById('contactForm').reset();
+                    })
+                    .catch(error => {
+                        alert('There was an error sending your message. Please try again.');
+                    });
+            });
+            
+            // Close modals
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+            
+            document.getElementById('closeMapModal').addEventListener('click', function() {
+                document.getElementById('mapModal').style.display = 'none';
+            });
+        };
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+            }
+        });
+        
+        // Simulate API call to Node.js backend
+        function simulateBackendAPI() {
+            return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    resolve({ status: 'success', message: 'Message received' });
+                }, 1000);
+            });
+        }
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
